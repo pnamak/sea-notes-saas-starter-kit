@@ -110,6 +110,23 @@ INVOICE_PROVIDER=DigitalOcean GradientAI
 BASE_URL=
 
 # ====================
+# STARLINK API (Pacific Networks Authorized Reseller)
+# ====================
+# Starlink Public API V2 for managing user terminals on the Pacific Networks
+# Limited reseller / enterprise account.
+# Docs: https://starlink.readme.io/docs/authentication
+# Create a V2 service account in the Starlink account settings page.
+STARLINK_PROVIDER=Starlink
+STARLINK_CLIENT_ID=                 # OIDC client id from Starlink V2 service account
+STARLINK_CLIENT_SECRET=             # OIDC client secret
+STARLINK_ACCOUNT_NUMBER=            # Pacific Networks Starlink account number (optional label)
+STARLINK_AUTH_URL=https://starlink.com/api/auth/connect/token
+STARLINK_API_BASE_URL=https://starlink.com/api/public/v2
+# When credentials are missing, the portal uses mock inventory for local testing.
+# Set explicitly to true/false to override auto-detection.
+STARLINK_USE_MOCK=true
+
+# ====================
 # AI CONFIGURATION (DigitalOcean Inference API)
 # ====================
 # AI title generation for notes using DigitalOcean's inference API

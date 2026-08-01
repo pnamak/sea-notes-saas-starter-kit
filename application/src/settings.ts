@@ -4,6 +4,7 @@ export interface ServerConfig {
   emailProvider: string;
   billingProvider: string;
   invoiceProvider: string;
+  starlinkProvider: string;
   enableEmailIntegration: boolean;
   baseURL?: string;
   GradientAI: {
@@ -30,6 +31,14 @@ export interface ServerConfig {
     webhookSecret?: string;
     portalConfigId?: string;
   };
+  Starlink: {
+    clientId?: string;
+    clientSecret?: string;
+    accountNumber?: string;
+    authUrl?: string;
+    apiBaseUrl?: string;
+    useMock?: boolean;
+  };
 }
 
 export const serverConfig: ServerConfig = {
@@ -38,6 +47,7 @@ export const serverConfig: ServerConfig = {
   emailProvider: process.env.EMAIL_PROVIDER || 'Resend',
   billingProvider: process.env.BILLING_PROVIDER || 'Stripe',
   invoiceProvider: process.env.INVOICE_PROVIDER || 'DigitalOcean GradientAI',
+  starlinkProvider: process.env.STARLINK_PROVIDER || 'Starlink',
   enableEmailIntegration: process.env.ENABLE_EMAIL_INTEGRATION
     ? process.env.ENABLE_EMAIL_INTEGRATION === 'true'
     : false,
@@ -65,6 +75,16 @@ export const serverConfig: ServerConfig = {
   },
   GradientAI: {
     doInferenceApiKey: process.env.DO_INFERENCE_API_KEY,
+  },
+  Starlink: {
+    clientId: process.env.STARLINK_CLIENT_ID,
+    clientSecret: process.env.STARLINK_CLIENT_SECRET,
+    accountNumber: process.env.STARLINK_ACCOUNT_NUMBER,
+    authUrl: process.env.STARLINK_AUTH_URL || 'https://starlink.com/api/auth/connect/token',
+    apiBaseUrl: process.env.STARLINK_API_BASE_URL || 'https://starlink.com/api/public/v2',
+    useMock:
+      process.env.STARLINK_USE_MOCK === 'true' ||
+      (!process.env.STARLINK_CLIENT_ID && !process.env.STARLINK_CLIENT_SECRET),
   },
 };
 

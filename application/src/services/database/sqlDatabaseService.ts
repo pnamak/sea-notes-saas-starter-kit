@@ -1,6 +1,15 @@
 import { DatabaseClient } from './database';
 import { prisma } from '../../lib/prisma';
-import { Subscription, Note, User, UserWithSubscriptions, SubscriptionStatus } from 'types';
+import {
+  Subscription,
+  Note,
+  User,
+  UserWithSubscriptions,
+  SubscriptionStatus,
+  Terminal,
+  TerminalStatus,
+  TerminalWithCustomer,
+} from 'types';
 import { PrismaClient } from '@prisma/client';
 import { ServiceConfigStatus } from '../status/serviceConfigStatus';
 
@@ -11,7 +20,7 @@ export class SqlDatabaseService extends DatabaseClient {
   // Service name for consistent display across all status responses
   private static readonly serviceName = 'Database (PostgreSQL)';
   private description: string =
-    'The following features are impacted: overall app functionality, user, subscription and notes management';
+    'The following features are impacted: overall app functionality, user, subscription and Starlink terminal management';
 
   // Required config items with their corresponding env var names and descriptions
   private static requiredConfig = {
@@ -189,6 +198,120 @@ export class SqlDatabaseService extends DatabaseClient {
               }
             : {}),
         },
+      });
+    },
+  };
+  terminal = {
+    findById: async (id: string): Promise<TerminalWithCustomer | null> => {
+      return prisma.terminal.findUnique({
+        where: { id },
+        include: {
+          user: { select: { id: true, name: true, email: true, companyName: true } },
+        },
+      });
+    },
+    findByStarlinkDeviceId: async (starlinkDeviceId: string) => {
+      return prisma.terminal.findUnique({ where: { starlinkDeviceId } });
+    },
+    findByUserId: async (userId: string) => {
+      return prisma.terminal.findMany({
+        where: { userId },
+        orderBy: { nickname: 'asc' },
+      });
+    },
+    findMany: async (args?: {
+      search?: string;
+      userId?: string | null;
+      unassignedOnly?: boolean;
+      skip?: number;
+      take?: number;
+    }): Promise<{ terminals: TerminalWithCustomer[]; total: number }> => {
+      const where: Record<string, unknown> = {};
+      if (args?.userId) {
+        where.userId = args.userId;
+      }
+      if (args?.unassignedOnly) {
+        where.userId = null;
+      }
+      if (args?.search) {
+        where.OR = [
+          { nickname: { contains: args.search, mode: 'insensitive' } },
+          { starlinkDeviceId: { contains: args.search, mode: 'insensitive' } },
+          { kitSerialNumber: { contains: args.search, mode: 'insensitive' } },
+          { dishSerialNumber: { contains: args.search, mode: 'insensitive' } },
+          { serviceLineNumber: { contains: args.search, mode: 'insensitive' } },
+        ];
+      }
+
+      const [terminals, total] = await Promise.all([
+        prisma.terminal.findMany({
+          where,
+          include: {
+            user: { select: { id: true, name: true, email: true, companyName: true } },
+          },
+          orderBy: [{ nickname: 'asc' }, { createdAt: 'desc' }],
+          skip: args?.skip,
+          take: args?.take,
+        }),
+        prisma.terminal.count({ where }),
+      ]);
+
+      return { terminals, total };
+    },
+    upsertFromStarlink: async (data: {
+      starlinkDeviceId: string;
+      kitSerialNumber?: string | null;
+      dishSerialNumber?: string | null;
+      nickname?: string | null;
+      serviceLineNumber?: string | null;
+      accountNumber?: string | null;
+      status?: TerminalStatus;
+      latitude?: number | null;
+      longitude?: number | null;
+      metadata?: unknown;
+    }): Promise<Terminal> => {
+      return prisma.terminal.upsert({
+        where: { starlinkDeviceId: data.starlinkDeviceId },
+        create: {
+          starlinkDeviceId: data.starlinkDeviceId,
+          kitSerialNumber: data.kitSerialNumber ?? null,
+          dishSerialNumber: data.dishSerialNumber ?? null,
+          nickname: data.nickname ?? null,
+          serviceLineNumber: data.serviceLineNumber ?? null,
+          accountNumber: data.accountNumber ?? null,
+          status: data.status ?? 'UNKNOWN',
+          latitude: data.latitude ?? null,
+          longitude: data.longitude ?? null,
+          metadata: data.metadata as object | undefined,
+          lastSyncedAt: new Date(),
+        },
+        update: {
+          kitSerialNumber: data.kitSerialNumber ?? null,
+          dishSerialNumber: data.dishSerialNumber ?? null,
+          nickname: data.nickname ?? null,
+          serviceLineNumber: data.serviceLineNumber ?? null,
+          accountNumber: data.accountNumber ?? null,
+          status: data.status ?? 'UNKNOWN',
+          latitude: data.latitude ?? null,
+          longitude: data.longitude ?? null,
+          metadata: data.metadata as object | undefined,
+          lastSyncedAt: new Date(),
+        },
+      });
+    },
+    assignToUser: async (id: string, userId: string | null): Promise<Terminal> => {
+      return prisma.terminal.update({
+        where: { id },
+        data: { userId },
+      });
+    },
+    update: async (
+      id: string,
+      data: Partial<Omit<Terminal, 'id' | 'createdAt' | 'updatedAt' | 'starlinkDeviceId'>>
+    ): Promise<Terminal> => {
+      return prisma.terminal.update({
+        where: { id },
+        data: data as Parameters<typeof prisma.terminal.update>[0]['data'],
       });
     },
   };

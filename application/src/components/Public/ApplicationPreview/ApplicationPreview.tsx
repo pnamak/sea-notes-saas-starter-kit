@@ -1,132 +1,100 @@
 import React from 'react';
-import { Typography, Box, Container, Stack, Card } from '@mui/material';
-import { Button } from '@mui/material';
+import { Box, Container, Paper, Stack, Typography, Chip } from '@mui/material';
 import { DIMENSIONS } from 'constants/landing';
+import { BRAND } from 'constants/brand';
+
+const PREVIEW_TERMINALS = [
+  { name: 'Apia HQ Roof', status: 'ONLINE', line: 'SL-PNL-1001' },
+  { name: 'Savaii Coastal Site', status: 'ONLINE', line: 'SL-PNL-1002' },
+  { name: 'Maritime Vessel Tautai', status: 'STOWED', line: 'SL-PNL-1003' },
+];
 
 /**
- * ApplicationPreview component
+ * Application preview mock for the Starlink enterprise portal.
  */
 const ApplicationPreview = () => {
   return (
-    <Box component="section" py={DIMENSIONS.spacing.section} bgcolor="background.default" aria-labelledby="preview-title">
+    <Box component="section" py={DIMENSIONS.spacing.section} bgcolor="background.paper">
       <Container maxWidth="lg">
-        <Stack spacing={DIMENSIONS.spacing.card} textAlign="center">
-          <Box component="header" className="sr-only">
-            <Typography variant="h3" component="h3" id="preview-title">
-              Application Preview
-            </Typography>
-          </Box>
-          <Box sx={{ 
-            position: 'relative',
-            display: 'flex',
-            justifyContent: 'center'
-          }}>
-            <Box 
-              component="figure" 
-              aria-label="SeaNotes application interface mockup"
-              sx={{ 
-                bgcolor: 'background.paper', 
-                borderRadius: 3, 
-                border: '1px solid',
-                borderColor: 'divider',
-                overflow: 'hidden',
-                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.1)',
-                maxWidth: '100%',
-                width: '100%',
-                margin: 0
-              }}>
-              {/* Mock application screenshot */}
-              <Box sx={{
-                bgcolor: '#1a1a1a',
-                p: DIMENSIONS.spacing.stack,
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-                display: 'flex',
-                alignItems: 'center',
-                gap: DIMENSIONS.spacing.small
-              }}>
-                <Box sx={{ width: DIMENSIONS.terminalDot.width, height: DIMENSIONS.terminalDot.height, borderRadius: '50%', bgcolor: '#ff5f56' }} />
-                <Box sx={{ width: DIMENSIONS.terminalDot.width, height: DIMENSIONS.terminalDot.height, borderRadius: '50%', bgcolor: '#ffbd2e' }} />
-                <Box sx={{ width: DIMENSIONS.terminalDot.width, height: DIMENSIONS.terminalDot.height, borderRadius: '50%', bgcolor: '#27ca3f' }} />
-                <Typography variant="body2" sx={{ color: 'grey.400', ml: 2, fontFamily: 'monospace' }}>
-                  SeaNotes - localhost:3000
+        <Stack spacing={3} alignItems="center">
+          <Typography variant="h4" component="h2" fontWeight={700} textAlign="center">
+            Built for enterprise Starlink operations
+          </Typography>
+          <Typography color="text.secondary" textAlign="center" maxWidth={640}>
+            Customers see only their assigned terminals. Pacific Networks admins sync inventory from
+            the authorized reseller Starlink account and control access.
+          </Typography>
+          <Paper
+            elevation={0}
+            sx={{
+              width: '100%',
+              maxWidth: 860,
+              border: '1px solid',
+              borderColor: 'divider',
+              overflow: 'hidden',
+            }}
+            aria-label={`${BRAND.productName} interface mockup`}
+          >
+            <Box sx={{ bgcolor: '#0f172a', color: '#e2e8f0', px: 2, py: 1.25 }}>
+              <Typography variant="body2">{BRAND.fullName}</Typography>
+            </Box>
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', md: '220px 1fr' },
+                minHeight: 320,
+              }}
+            >
+              <Box sx={{ borderRight: '1px solid', borderColor: 'divider', p: 2, bgcolor: 'grey.50' }}>
+                <Typography fontWeight={700} mb={2}>
+                  {BRAND.shortName}
                 </Typography>
+                <Stack spacing={1}>
+                  <Typography variant="body2">My Terminals</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Account
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Billing
+                  </Typography>
+                </Stack>
               </Box>
-              
-              <Box sx={{
-                display: 'flex',
-                minHeight: DIMENSIONS.layout.minHeight,
-                bgcolor: '#f8f9fa'
-              }}>
-                {/* Sidebar */}
-                <Box sx={{
-                  width: DIMENSIONS.layout.sidebarWidth,
-                  bgcolor: 'white',
-                  borderRight: '1px solid',
-                  borderColor: 'divider',
-                  p: DIMENSIONS.spacing.small
-                }}>
-                  <Stack spacing={DIMENSIONS.spacing.small}>
-                    <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 'bold' }}>
-                      🐳 SeaNotes
-                    </Typography>
-                    <Box sx={{ height: 1, bgcolor: 'divider', my: 1 }} />
-                    <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 500 }}>
-                      Dashboard
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                      My Notes
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                      Subscription
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                      Account
-                    </Typography>
-                  </Stack>
-                </Box>
-                
-                {/* Main content */}
-                <Box sx={{ flex: 1, p: DIMENSIONS.spacing.stack }}>
-                  <Stack spacing={DIMENSIONS.spacing.stack}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Typography variant="h5" fontWeight="bold">
-                        My Notes
-                      </Typography>
-                      <Button variant="contained" size="small" sx={{ bgcolor: 'primary.main' }}>
-                        Add Note
-                      </Button>
+              <Box sx={{ p: 2.5 }}>
+                <Typography variant="h6" fontWeight={700} mb={2}>
+                  My Terminals
+                </Typography>
+                <Stack spacing={1.5}>
+                  {PREVIEW_TERMINALS.map((terminal) => (
+                    <Box
+                      key={terminal.name}
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        borderRadius: 1,
+                        px: 1.5,
+                        py: 1.25,
+                      }}
+                    >
+                      <Box>
+                        <Typography fontWeight={600}>{terminal.name}</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {terminal.line}
+                        </Typography>
+                      </Box>
+                      <Chip
+                        size="small"
+                        label={terminal.status}
+                        color={terminal.status === 'ONLINE' ? 'success' : 'warning'}
+                      />
                     </Box>
-                    
-                    <Box sx={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                      gap: DIMENSIONS.spacing.small
-                    }}>
-                      {/* Note cards */}
-                      {[
-                        { title: 'Project Ideas', content: 'Build a SaaS starter kit...', date: '2 hours ago' },
-                        { title: 'Meeting Notes', content: 'Discuss new features...', date: '1 day ago' },
-                        { title: 'Todo List', content: 'Implement authentication...', date: '3 days ago' }
-                      ].map((note, index) => (
-                        <Card key={index} sx={{ p: DIMENSIONS.spacing.small, cursor: 'pointer', '&:hover': { bgcolor: 'grey.50' } }}>
-                          <Typography variant="h6" fontWeight="bold" sx={{ mb: 1 }}>
-                            {note.title}
-                          </Typography>
-                          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                            {note.content}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {note.date}
-                          </Typography>
-                        </Card>
-                      ))}
-                    </Box>
-                  </Stack>
-                </Box>
+                  ))}
+                </Stack>
               </Box>
             </Box>
-          </Box>
+          </Paper>
         </Stack>
       </Container>
     </Box>

@@ -19,17 +19,19 @@ import {
 } from '@mui/material';
 import {
   Person,
-  Receipt,
   Settings,
   CreditCard,
   Logout,
   Assessment,
   Menu as MenuIcon,
+  SatelliteAlt,
+  Inventory2,
 } from '@mui/icons-material';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
 import { USER_ROLES } from 'lib/auth/roles';
+import { BRAND } from 'constants/brand';
 
 interface SidebarLinkProps {
   href: string;
@@ -87,8 +89,8 @@ const SidebarContent = ({ onNavigate }: { onNavigate?: () => void }) => {
   return (
     <>
       <SidebarHeader justifyContent="space-between">
-        <Typography variant="h5" fontWeight={600}>
-          🐳 SeaNotes
+        <Typography variant="subtitle1" fontWeight={700} lineHeight={1.2}>
+          {BRAND.shortName}
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>{getProfileIcon()}</Box>
       </SidebarHeader>
@@ -99,11 +101,11 @@ const SidebarContent = ({ onNavigate }: { onNavigate?: () => void }) => {
             Dashboard
           </SidebarLink>
           <SidebarLink
-            href="/dashboard/my-notes"
-            icon={<Receipt fontSize="small" />}
+            href="/dashboard/terminals"
+            icon={<SatelliteAlt fontSize="small" />}
             onClick={onNavigate}
           >
-            My Notes
+            My Terminals
           </SidebarLink>
         </List>
       </Box>
@@ -113,13 +115,22 @@ const SidebarContent = ({ onNavigate }: { onNavigate?: () => void }) => {
       <Box sx={{ p: 2 }}>
         <List sx={{ p: 0 }}>
           {session?.user?.role === USER_ROLES.ADMIN && (
-            <SidebarLink
-              href="/admin/dashboard"
-              icon={<Assessment fontSize="small" />}
-              onClick={onNavigate}
-            >
-              Admin Dashboard
-            </SidebarLink>
+            <>
+              <SidebarLink
+                href="/admin/dashboard"
+                icon={<Assessment fontSize="small" />}
+                onClick={onNavigate}
+              >
+                Users
+              </SidebarLink>
+              <SidebarLink
+                href="/admin/terminals"
+                icon={<Inventory2 fontSize="small" />}
+                onClick={onNavigate}
+              >
+                Terminal Inventory
+              </SidebarLink>
+            </>
           )}
           <SidebarLink
             href="/dashboard/account"

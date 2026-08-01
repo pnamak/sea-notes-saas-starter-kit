@@ -1,4 +1,13 @@
-import { Note, Subscription, User, UserWithSubscriptions, SubscriptionStatus } from 'types';
+import {
+  Note,
+  Subscription,
+  User,
+  UserWithSubscriptions,
+  SubscriptionStatus,
+  Terminal,
+  TerminalStatus,
+  TerminalWithCustomer,
+} from 'types';
 import { ServiceConfigStatus, ConfigurableService } from '../status/serviceConfigStatus';
 
 export type DatabaseProvider = 'Postgres';
@@ -63,6 +72,37 @@ export abstract class DatabaseClient implements ConfigurableService {
       };
     }) => Promise<Note[]>;
     count: (userId: string, search?: string) => Promise<number>;
+  };
+  abstract terminal: {
+    findById: (id: string) => Promise<TerminalWithCustomer | null>;
+    findByStarlinkDeviceId: (starlinkDeviceId: string) => Promise<Terminal | null>;
+    findByUserId: (userId: string) => Promise<Terminal[]>;
+    findMany: (args?: {
+      search?: string;
+      userId?: string | null;
+      unassignedOnly?: boolean;
+      skip?: number;
+      take?: number;
+    }) => Promise<{ terminals: TerminalWithCustomer[]; total: number }>;
+    upsertFromStarlink: (data: {
+      starlinkDeviceId: string;
+      kitSerialNumber?: string | null;
+      dishSerialNumber?: string | null;
+      nickname?: string | null;
+      serviceLineNumber?: string | null;
+      accountNumber?: string | null;
+      status?: TerminalStatus;
+      latitude?: number | null;
+      longitude?: number | null;
+      metadata?: unknown;
+    }) => Promise<Terminal>;
+    assignToUser: (id: string, userId: string | null) => Promise<Terminal>;
+    update: (
+      id: string,
+      data: Partial<
+        Omit<Terminal, 'id' | 'createdAt' | 'updatedAt' | 'starlinkDeviceId'>
+      >
+    ) => Promise<Terminal>;
   };
   abstract verificationToken: {
     create: (data: { identifier: string; token: string; expires: Date }) => Promise<void>;

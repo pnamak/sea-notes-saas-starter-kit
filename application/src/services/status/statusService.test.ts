@@ -31,7 +31,18 @@ const mockDatabaseService = {
   user: {} as any,
   subscription: {} as any,
   note: {} as any,
+  terminal: {} as any,
+  verificationToken: {} as any,
 } as jest.Mocked<DatabaseClient>;
+
+const mockStarlinkService = {
+  listUserTerminals: jest.fn(),
+  getUserTerminal: jest.fn(),
+  controlTerminal: jest.fn(),
+  checkConnection: jest.fn(),
+  checkConfiguration: jest.fn(),
+  isRequired: jest.fn().mockReturnValue(false),
+} as any;
 
 const mockBillingService = {
   listCustomer: jest.fn(),
@@ -60,6 +71,8 @@ jest.mock('../database/databaseFactory');
 jest.mock('../billing/billingFactory');
 jest.mock('../billing/billingFactory');
 jest.mock('../auth/authFactory');
+jest.mock('../invoice/invoiceFactory');
+jest.mock('../starlink/starlinkFactory');
 
 // Import the mocked functions
 import { createStorageService } from '../storage/storageFactory';
@@ -69,6 +82,8 @@ import { createBillingService } from 'services/billing/billingFactory';
 import { BillingService } from 'services/billing/billing';
 import { AuthService } from 'services/auth/auth';
 import { createAuthService } from 'services/auth/authFactory';
+import { createInvoiceService } from '../invoice/invoiceFactory';
+import { createStarlinkService } from '../starlink/starlinkFactory';
 
 // Cast to jest mocks
 const mockCreateStorageService = createStorageService as jest.MockedFunction<
@@ -83,6 +98,18 @@ const mockCreateBillingService = createBillingService as jest.MockedFunction<
 >;
 
 const mockCreateAuthService = createAuthService as jest.MockedFunction<typeof createAuthService>;
+const mockCreateInvoiceService = createInvoiceService as jest.MockedFunction<
+  typeof createInvoiceService
+>;
+const mockCreateStarlinkService = createStarlinkService as jest.MockedFunction<
+  typeof createStarlinkService
+>;
+
+const mockInvoiceService = {
+  checkConnection: jest.fn(),
+  checkConfiguration: jest.fn(),
+  isRequired: jest.fn().mockReturnValue(false),
+} as any;
 
 describe('StatusService', () => {
   const originalConfig = {
@@ -102,6 +129,8 @@ describe('StatusService', () => {
     mockCreateDatabaseService.mockResolvedValue(mockDatabaseService);
     mockCreateBillingService.mockResolvedValue(mockBillingService);
     mockCreateAuthService.mockResolvedValue(mockAuthService);
+    mockCreateInvoiceService.mockResolvedValue(mockInvoiceService);
+    mockCreateStarlinkService.mockResolvedValue(mockStarlinkService);
 
     // Reset static state using proper type casting (since we don't have resetForTesting method)
     (StatusService as any).cachedHealthState = null;
@@ -150,6 +179,22 @@ describe('StatusService', () => {
 
     mockAuthService.checkConfiguration.mockResolvedValue({
       name: 'Auth Service',
+      configured: true,
+      connected: true,
+      error: undefined,
+      configToReview: undefined,
+    });
+
+    mockInvoiceService.checkConfiguration.mockResolvedValue({
+      name: 'Invoice Service',
+      configured: true,
+      connected: true,
+      error: undefined,
+      configToReview: undefined,
+    });
+
+    mockStarlinkService.checkConfiguration.mockResolvedValue({
+      name: 'Starlink API (Mock)',
       configured: true,
       connected: true,
       error: undefined,
@@ -253,7 +298,7 @@ describe('StatusService', () => {
     });
   });
   describe('checkAllServices', () => {
-    it('should return an array with storage, email, database, billing and auth services status', async () => {
+    it('should return an array with storage, email, database, billing, auth, invoice and starlink status', async () => {
       // Arrange
       mockStorageService.checkConnection.mockResolvedValue(true);
 
@@ -262,12 +307,14 @@ describe('StatusService', () => {
 
       // Assert
       expect(Array.isArray(results)).toBe(true);
-      expect(results.length).toBe(5); // Storage + Email + Database + Billing + Auth
+      expect(results.length).toBe(7);
       expect(results.some((r) => r.name.includes('Storage'))).toBe(true);
       expect(results.some((r) => r.name.includes('Email'))).toBe(true);
       expect(results.some((r) => r.name.includes('Database'))).toBe(true);
       expect(results.some((r) => r.name.includes('Billing'))).toBe(true);
       expect(results.some((r) => r.name.includes('Auth'))).toBe(true);
+      expect(results.some((r) => r.name.includes('Invoice'))).toBe(true);
+      expect(results.some((r) => r.name.includes('Starlink'))).toBe(true);
     });
   });
   describe('Health State Management', () => {
@@ -312,7 +359,7 @@ describe('StatusService', () => {
         await StatusService.initialize();
         const healthState = StatusService.getHealthState(); // Assert
         expect(healthState).toBeDefined();
-        expect(healthState?.services).toHaveLength(5); // Storage + Email + Database + Billing + Auth
+        expect(healthState?.services).toHaveLength(7); // Storage + Email + Database + Billing + Auth
         expect(healthState?.isHealthy).toBe(true);
         expect(StatusService.isApplicationHealthy()).toBe(true);
       } finally {

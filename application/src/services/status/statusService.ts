@@ -5,6 +5,7 @@ import { ServiceStatus } from './serviceConfigStatus';
 import { createBillingService } from 'services/billing/billingFactory';
 import { createAuthService } from 'services/auth/authFactory';
 import { createInvoiceService } from 'services/invoice/invoiceFactory';
+import { createStarlinkService } from 'services/starlink/starlinkFactory';
 
 /**
  * Interface for application health state.
@@ -302,6 +303,31 @@ export class StatusService {
   }
 
   /**
+   * Checks Starlink Public API connectivity for the Pacific Networks reseller account.
+   */
+  static async checkStarlinkStatus(): Promise<ServiceStatus> {
+    try {
+      const starlinkService = await createStarlinkService();
+      const configStatus = await starlinkService.checkConfiguration();
+      return {
+        ...configStatus,
+        required: starlinkService.isRequired(),
+      };
+    } catch (error) {
+      return {
+        name: 'Starlink API',
+        configured: false,
+        connected: false,
+        required: false,
+        error:
+          error instanceof Error
+            ? `Failed to initialize Starlink service: ${error.message}`
+            : 'Failed to initialize Starlink service: Unknown error',
+      };
+    }
+  }
+
+  /**
    * Checks the status of all configured services.
    * This method will automatically check all available services.
    *
@@ -331,6 +357,9 @@ export class StatusService {
     // Check invoice service
     const invoiceStatus = await this.checkInvoiceStatus();
     services.push(invoiceStatus);
+
+    const starlinkStatus = await this.checkStarlinkStatus();
+    services.push(starlinkStatus);
 
     return services;
   }

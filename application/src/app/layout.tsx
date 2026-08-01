@@ -35,8 +35,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'SeaNotes',
-  description: 'SeaNotes - A SaaS Starter Kit note-taking app from DigitalOcean',
+  title: 'Pacific Networks Starlink Enterprise Portal',
+  description:
+    'Pacific Networks Limited enterprise portal for customers to manage and control Starlink terminals on our authorized reseller account.',
 };
 
 /**

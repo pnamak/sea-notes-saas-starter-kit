@@ -19,7 +19,9 @@ model User {
 
   subscription   Subscription?  @relation("UserSubscription")
   notes          Note[]
+  terminals      Terminal[]
 
+  companyName       String?
   verificationToken String? // Token for email verification
   emailVerified     Boolean @default(false) // Email verification status
 }
@@ -41,6 +43,34 @@ model Note {
   title      String
   content    String
   createdAt  DateTime @default(now())
+}
+
+/// Starlink user terminal assigned to a portal customer under the Pacific Networks reseller account.
+model Terminal {
+  id                  String         @id @default(uuid())
+  /// Starlink device id / kit number / dish serial used by the Starlink Public API V2
+  starlinkDeviceId    String         @unique
+  kitSerialNumber     String?
+  dishSerialNumber    String?
+  nickname            String?
+  serviceLineNumber   String?
+  accountNumber       String?
+  status              TerminalStatus @default(UNKNOWN)
+  latitude            Float?
+  longitude           Float?
+  lastSyncedAt        DateTime?
+  lastControlAt       DateTime?
+  lastControlAction   String?
+  metadata            Json?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  /// Portal customer who can view and control this terminal. Null = unassigned inventory.
+  userId              String?
+  user                User?          @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([serviceLineNumber])
 }
 
 model VerificationToken {
@@ -65,4 +95,12 @@ enum SubscriptionStatus {
 enum SubscriptionPlan {
   FREE
   PRO
+}
+
+enum TerminalStatus {
+  ONLINE
+  OFFLINE
+  STOWED
+  UNKNOWN
+  ERROR
 }
